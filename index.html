@@ -1,597 +1,1595 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>samusanc</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@200;300;400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500&display=swap" rel="stylesheet">
+  <title>Samuel Sánchez Varela (samusanc) — AI Systems &amp; Applied AI Engineer</title>
+  <meta name="description" content="AI Systems &amp; Applied AI Engineer combining production RAG and GPU pipeline delivery at TYPSA Digital Solutions with C/C++ systems engineering from 42 Madrid (Top 5 / 5,242) and passed ITPEC FE. Open to Tokyo." />
+  <meta property="og:title" content="Samuel Sánchez Varela (samusanc) — AI Systems &amp; Applied AI Engineer" />
+  <meta property="og:description" content="Production RAG (sub-800ms), NeRF/k3s GPU pipelines, POSIX C/C++ systems, 42 Madrid Top 5 (RNCP Level 7), and ITPEC FE Certified. Open to Tokyo." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://samusanc.github.io/" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23141518'/%3E%3Ccircle cx='22' cy='22' r='4' fill='%23c83e2b'/%3E%3Cpath d='M9 21V11h6.5a3.5 3.5 0 0 1 0 7H11' fill='none' stroke='%23fafaf9' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg:         #00010f;
-      --card:       #060a1e;
-      --border:     #0d1240;
-      --border-b:   #1a2280;
-      --accent:     #3639ff;
-      --accent-dim: rgba(54,57,255,0.10);
-      --accent-glo: 0 0 18px rgba(54,57,255,0.5), 0 0 50px rgba(54,57,255,0.2);
-      --text:       #d0d4ff;
-      --text-muted: #485098;
-      --text-faint: #191d55;
-      --font-d: 'Oxanium', sans-serif;
-      --font-m: 'DM Mono', monospace;
+      --bg:             #fafaf9;
+      --surface:        #ffffff;
+      --surface-subtle: #f3f2ee;
+      --border:         #e5e3dc;
+      --border-strong:  #c9c6bc;
+      --text:           #141518;
+      --text-secondary: #43464f;
+      --text-muted:     #565a63;
+      --accent:         #c83e2b;
+      --accent-hover:   #a93221;
+      --font-sans:      'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono:      'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
     }
 
     html { scroll-behavior: smooth; }
-    body { background: var(--bg); color: var(--text); font-family: var(--font-m); overflow-x: hidden; cursor: none; }
-    body::before { content:''; position:fixed; inset:0; z-index:0; pointer-events:none; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E"); opacity:0.022; }
-
-    ::-webkit-scrollbar { width:4px; }
-    ::-webkit-scrollbar-track { background:var(--bg); }
-    ::-webkit-scrollbar-thumb { background:var(--accent); border-radius:2px; }
-
-    /* ── Cursor ─────────────────────── */
-    .cursor { position:fixed; width:8px; height:8px; background:var(--accent); border-radius:50%; pointer-events:none; z-index:9999; transition:transform 0.12s ease; box-shadow:var(--accent-glo); }
-    .cursor-ring { position:fixed; width:28px; height:28px; border:1px solid rgba(54,57,255,0.45); border-radius:50%; pointer-events:none; z-index:9998; transition:width 0.2s,height 0.2s; transform:translate(-50%,-50%); }
-    #prog { position:fixed; top:0; left:0; height:2px; background:var(--accent); width:0%; z-index:1000; box-shadow:var(--accent-glo); transition:width 0.1s; }
-
-    /* ── Anims ──────────────────────── */
-    @keyframes pulse  { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.5);opacity:0.5} }
-    @keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
-    @keyframes fadeIn { from{opacity:0} to{opacity:1} }
-    @keyframes spulse { 0%,100%{opacity:1} 50%{opacity:.2} }
-    @keyframes g1     { 0%,93%,100%{opacity:0;transform:translateX(0)} 94%{opacity:.9;transform:translateX(-6px)} 96%{opacity:0} 97%{opacity:.5;transform:translateX(4px)} }
-    @keyframes g2     { 0%,93%,100%{opacity:0;transform:translateX(0)} 94%{opacity:.7;transform:translateX(6px)} 96%{opacity:0} 97%{opacity:.4;transform:translateX(-4px)} }
-
-    /* ════════════════════════════════ */
-    /* NAV                             */
-    /* ════════════════════════════════ */
-    nav { position:fixed; top:0; left:0; right:0; z-index:800; display:flex; align-items:center; justify-content:space-between; padding:1rem 2.5rem; background:rgba(0,1,15,0.85); backdrop-filter:blur(18px); border-bottom:1px solid var(--border); }
-    .nav-left { display:flex; align-items:baseline; gap:0.6rem; }
-    .nav-logo { font-family:var(--font-d); font-weight:800; font-size:1.3rem; color:var(--text); text-decoration:none; letter-spacing:0.04em; }
-    .nav-logo .p2 { color:var(--accent); }
-    .nav-jp { font-size:0.65rem; opacity:0.28; font-family:'Hiragino Kaku Gothic Pro','Noto Sans JP',sans-serif; color:var(--accent); letter-spacing:0.08em; }
-    .live-pill { display:flex; align-items:center; gap:0.45rem; font-size:0.66rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--text-muted); border:1px solid var(--border-b); padding:0.3rem 0.8rem; transition:all 0.4s; }
-    .live-dot  { width:7px; height:7px; border-radius:50%; background:var(--text-faint); transition:background 0.4s,box-shadow 0.4s; }
-    .live-pill.is-live { color:var(--accent); border-color:var(--accent); box-shadow:0 0 14px rgba(54,57,255,0.35); }
-    .live-pill.is-live .live-dot { background:var(--accent); box-shadow:0 0 8px var(--accent); animation:pulse 1.3s ease-in-out infinite; }
-
-    /* ════════════════════════════════ */
-    /* LIVE WRAPPER (banner + stream)  */
-    /* hidden when offline             */
-    /* ════════════════════════════════ */
-    #live-content { display:none; margin-top:62px; /* clear fixed nav */ }
-    #live-content.visible { display:block; }
-
-    /* ── Banner ─── */
-    #live-banner { display:flex; align-items:center; justify-content:center; gap:1rem; flex-wrap:wrap; padding:0.85rem 2rem; background:linear-gradient(90deg,transparent,rgba(54,57,255,0.16),rgba(54,57,255,0.16),transparent); border-bottom:1px solid rgba(54,57,255,0.35); }
-    .banner-dot  { width:8px; height:8px; border-radius:50%; background:var(--accent); box-shadow:0 0 14px var(--accent); animation:pulse 1.2s ease-in-out infinite; }
-    .banner-text { font-family:var(--font-d); font-weight:800; font-size:0.88rem; letter-spacing:0.3em; text-transform:uppercase; color:var(--accent); text-shadow:0 0 24px rgba(54,57,255,0.9); }
-    .banner-jp   { font-size:0.8rem; opacity:0.45; font-family:'Hiragino Kaku Gothic Pro','Noto Sans JP',sans-serif; color:var(--accent); }
-    .banner-link { font-size:0.68rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-muted); text-decoration:none; border-bottom:1px solid var(--border-b); padding-bottom:1px; transition:color 0.2s; }
-    .banner-link:hover { color:var(--accent); border-color:var(--accent); }
-
-    /* ── Stream section ─── */
-    #stream { position:relative; z-index:1; padding:3rem 2rem 4rem; max-width:1100px; margin:0 auto; }
-    .stream-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1.5rem; flex-wrap:wrap; gap:0.75rem; }
-    .stream-label-wrap { display:flex; align-items:baseline; gap:0.6rem; }
-    .stream-label { font-family:var(--font-d); font-weight:700; font-size:1.2rem; color:var(--text); letter-spacing:0.04em; }
-    .stream-label span { color:var(--accent); }
-    .stream-jp  { font-size:0.75rem; font-family:'Hiragino Kaku Gothic Pro','Noto Sans JP',sans-serif; color:var(--accent); opacity:0.32; }
-    .stream-ch-link { font-size:0.72rem; color:var(--text-muted); text-decoration:none; letter-spacing:0.12em; text-transform:uppercase; border-bottom:1px solid var(--border-b); padding-bottom:2px; transition:color 0.2s; }
-    .stream-ch-link:hover { color:var(--accent); border-color:var(--accent); }
-    .stream-wrap { position:relative; border:1px solid var(--accent); box-shadow:0 0 0 1px rgba(54,57,255,0.4), 0 0 60px rgba(54,57,255,0.18); }
-    .stream-aspect { position:relative; width:100%; padding-top:56.25%; background:var(--card); }
-    #twitch-player { position:absolute; inset:0; width:100%; height:100%; }
-    .stream-loading { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1rem; background:var(--card); z-index:2; transition:opacity 0.5s; }
-    .stream-loading.hidden { opacity:0; pointer-events:none; }
-    .stream-loading-icon { font-size:2.5rem; opacity:0.22; }
-    .stream-loading-text { font-size:0.78rem; color:var(--text-muted); letter-spacing:0.1em; }
-    .stream-badge { position:absolute; top:-1px; left:-1px; z-index:3; font-size:0.62rem; letter-spacing:0.18em; text-transform:uppercase; padding:0.3rem 0.75rem; background:var(--accent); box-shadow:0 0 16px rgba(54,57,255,0.7); color:var(--bg); }
-
-    /* ════════════════════════════════ */
-    /* HERO                            */
-    /* ════════════════════════════════ */
-    #hero { position:relative; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:8rem 2rem 5rem; overflow:hidden; }
-    #hero-canvas { position:absolute; inset:0; }
-    .hero-grid  { position:absolute; inset:0; pointer-events:none; background-image:linear-gradient(rgba(54,57,255,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(54,57,255,0.04) 1px,transparent 1px); background-size:50px 50px; }
-    .hero-radial { position:absolute; inset:0; pointer-events:none; background:radial-gradient(ellipse 70% 55% at 50% 50%,rgba(54,57,255,0.08) 0%,transparent 70%); }
-    .hero-jp-tr { position:absolute; top:14%; right:6%; font-size:5rem; writing-mode:vertical-rl; font-family:'Hiragino Kaku Gothic Pro','Noto Sans JP',sans-serif; color:var(--accent); opacity:0.035; user-select:none; pointer-events:none; letter-spacing:0.2em; }
-    .hero-jp-bl { position:absolute; bottom:12%; left:5%; font-size:3.5rem; font-family:'Hiragino Kaku Gothic Pro','Noto Sans JP',sans-serif; color:var(--accent); opacity:0.035; user-select:none; pointer-events:none; letter-spacing:0.15em; }
-    .hero-content { position:relative; z-index:2; max-width:820px; }
-
-    .hero-eyebrow { font-size:0.7rem; letter-spacing:0.25em; text-transform:uppercase; color:var(--accent); margin-bottom:1.5rem; display:flex; align-items:center; justify-content:center; gap:0.75rem; flex-wrap:wrap; opacity:0; animation:fadeUp 0.6s 0.2s ease forwards; }
-    .hero-eyebrow::before, .hero-eyebrow::after { content:''; width:26px; height:1px; background:var(--accent); flex-shrink:0; }
-
-    .hero-name { font-family:var(--font-d); font-weight:800; font-size:clamp(4rem,13vw,10rem); line-height:0.9; letter-spacing:-0.03em; margin-bottom:1.5rem; opacity:0; animation:fadeUp 0.6s 0.35s ease forwards; }
-    .hero-name-solid   { display:block; color:var(--text); text-shadow:0 0 40px rgba(54,57,255,0.35),0 0 80px rgba(54,57,255,0.15); }
-    .hero-name-outline { display:block; color:transparent; -webkit-text-stroke:1px rgba(54,57,255,0.25); }
-    .accent-dot { color:var(--accent); }
-
-    .glitch { position:relative; display:inline-block; }
-    .glitch::before, .glitch::after { content:attr(data-text); position:absolute; top:0; left:0; width:100%; }
-    .glitch::before { color:var(--accent); clip-path:polygon(0 25%,100% 25%,100% 45%,0 45%); opacity:0; animation:g1 6s 1s infinite; }
-    .glitch::after  { color:#00e5ff;       clip-path:polygon(0 62%,100% 62%,100% 78%,0 78%); opacity:0; animation:g2 6s 1.3s infinite; }
-
-    /* Bio quote box */
-    .hero-bio {
-      position:relative; margin:0 auto 2.5rem;
-      padding:1.25rem 1.5rem; max-width:680px;
-      border:1px solid var(--border-b);
-      background:rgba(6,10,30,0.6);
-      text-align:left;
-      opacity:0; animation:fadeUp 0.6s 0.55s ease forwards;
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
     }
-    .hero-bio::before { content:'"'; position:absolute; top:-0.6rem; left:1rem; font-family:var(--font-d); font-size:2.5rem; color:var(--accent); opacity:0.4; line-height:1; }
-    .hero-bio p { font-size:0.82rem; color:var(--text-muted); line-height:1.8; letter-spacing:0.02em; font-style:italic; }
-    .hero-bio p em { font-style:normal; color:var(--text); }
+    a { color: inherit; }
 
-    .hero-btns { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; opacity:0; animation:fadeUp 0.6s 0.75s ease forwards; }
-    .btn-watch { font-family:var(--font-m); font-size:0.78rem; letter-spacing:0.15em; text-transform:uppercase; padding:0.85rem 2rem; background:var(--accent); color:#000420; text-decoration:none; font-weight:500; position:relative; overflow:hidden; box-shadow:0 0 22px rgba(54,57,255,0.5); transition:box-shadow 0.2s; }
-    .btn-watch::before { content:''; position:absolute; inset:0; background:rgba(255,255,255,0.15); transform:translateX(-100%); transition:transform 0.3s; }
-    .btn-watch:hover { box-shadow:0 0 40px rgba(54,57,255,0.8); }
-    .btn-watch:hover::before { transform:translateX(0); }
-    .btn-disc { font-family:var(--font-m); font-size:0.78rem; letter-spacing:0.15em; text-transform:uppercase; padding:0.85rem 2rem; background:transparent; color:var(--text); text-decoration:none; border:1px solid var(--border-b); transition:all 0.2s; }
-    .btn-disc:hover { border-color:var(--accent); color:var(--accent); }
-
-    .hero-scroll { position:absolute; bottom:2.5rem; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:0.5rem; opacity:0; animation:fadeIn 0.5s 1.5s ease forwards; }
-    .scroll-bar  { width:1px; height:44px; background:linear-gradient(to bottom,var(--accent),transparent); animation:spulse 2s ease-in-out infinite; }
-
-    /* ════════════════════════════════ */
-    /* SECTIONS SHARED                 */
-    /* ════════════════════════════════ */
-    .sec-label { font-size:0.68rem; letter-spacing:0.3em; text-transform:uppercase; color:var(--accent); display:flex; align-items:center; gap:0.75rem; margin-bottom:0.55rem; }
-    .sec-label::before { content:''; width:22px; height:1px; background:var(--accent); }
-    .sec-title { font-family:var(--font-d); font-weight:700; font-size:clamp(1.6rem,3vw,2.5rem); color:var(--text); letter-spacing:-0.01em; margin-bottom:0.4rem; }
-    .sec-title em { font-style:normal; color:transparent; -webkit-text-stroke:1px rgba(54,57,255,0.22); }
-    .sec-jp { font-size:0.72rem; font-family:'Hiragino Kaku Gothic Pro','Noto Sans JP',sans-serif; color:var(--accent); opacity:0.28; letter-spacing:0.15em; margin-bottom:2rem; display:block; }
-
-    /* ════════════════════════════════ */
-    /* SCHEDULE                        */
-    /* ════════════════════════════════ */
-    #schedule { position:relative; z-index:1; padding:4rem 2rem; max-width:1100px; margin:0 auto; }
-
-    .sched-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; background:var(--border); margin-bottom:2px; }
-    .sched-day { background:var(--bg); padding:1.25rem 0.6rem; text-align:center; position:relative; overflow:hidden; transition:background 0.2s; }
-    .sched-day.active { background:var(--card); }
-    .sched-day.active::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:var(--accent); box-shadow:0 0 10px rgba(54,57,255,0.7); }
-    .sched-day:hover { background:var(--accent-dim); }
-    .day-name { font-family:var(--font-d); font-size:0.72rem; font-weight:600; letter-spacing:0.15em; text-transform:uppercase; margin-bottom:0.5rem; }
-    .sched-day.active .day-name { color:var(--accent); }
-    .sched-day:not(.active) .day-name { color:var(--text-faint); }
-    .day-time { font-size:1.1rem; font-family:var(--font-d); font-weight:700; color:var(--text); margin-bottom:0.25rem; }
-    .day-tag  { font-size:0.58rem; letter-spacing:0.08em; text-transform:uppercase; padding:0.15rem 0.4rem; background:var(--accent-dim); color:var(--accent); border:1px solid rgba(54,57,255,0.25); display:inline-block; margin-top:0.3rem; line-height:1.4; }
-    .day-off  { font-size:0.65rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-faint); margin-top:0.3rem; }
-
-    /* Timezone row */
-    .tz-row { display:grid; grid-template-columns:repeat(4,1fr); gap:2px; background:var(--border); margin-bottom:1.5rem; }
-    .tz-item { background:var(--card); padding:0.9rem 1rem; display:flex; align-items:center; gap:0.6rem; }
-    .tz-flag { font-size:1.1rem; flex-shrink:0; }
-    .tz-info { display:flex; flex-direction:column; gap:0.1rem; }
-    .tz-country { font-size:0.62rem; color:var(--text-muted); letter-spacing:0.1em; text-transform:uppercase; }
-    .tz-time   { font-family:var(--font-d); font-size:1rem; font-weight:700; color:var(--text); letter-spacing:0.05em; }
-    .tz-note   { font-size:0.58rem; color:var(--text-faint); letter-spacing:0.06em; }
-
-    .sched-note { font-size:0.72rem; color:var(--text-muted); letter-spacing:0.04em; line-height:1.6; }
-    .sched-note span { color:var(--accent); }
-
-    /* ════════════════════════════════ */
-    /* SOCIALS                         */
-    /* ════════════════════════════════ */
-    #socials { position:relative; z-index:1; padding:4rem 2rem 6rem; max-width:1100px; margin:0 auto; }
-    .socials-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:2px; background:var(--border); }
-
-    .social-card { background:var(--bg); padding:2rem 1.25rem; text-align:center; text-decoration:none; position:relative; overflow:hidden; display:flex; flex-direction:column; align-items:center; gap:0.75rem; transition:background 0.25s; }
-    .social-card::before { content:''; position:absolute; bottom:0; left:0; right:0; height:2px; transform:scaleX(0); transition:transform 0.3s ease; transform-origin:left; }
-    .social-card:hover::before { transform:scaleX(1); }
-    .social-card:hover { background:var(--card); }
-    .social-icon { width:46px; height:46px; display:flex; align-items:center; justify-content:center; border:1px solid; transition:box-shadow 0.25s,border-color 0.25s,background 0.25s; }
-    .social-icon svg { width:20px; height:20px; transition:fill 0.25s; }
-    .social-name   { font-family:var(--font-d); font-size:0.7rem; font-weight:700; letter-spacing:0.18em; text-transform:uppercase; transition:color 0.25s; }
-    .social-handle { font-size:0.63rem; color:var(--text-faint); letter-spacing:0.06em; }
-
-    /* Brand colors */
-    .sc-twitch    { --ic:#9146ff; --ir:145; --ig:70;  --ib:255; }
-    .sc-discord   { --ic:#5865f2; --ir:88;  --ig:101; --ib:242; }
-    .sc-x         { --ic:#e7e9ea; --ir:231; --ig:233; --ib:234; }
-    .sc-tiktok    { --ic:#ff2d55; --ir:255; --ig:45;  --ib:85;  }
-    .sc-instagram { --ic:#e1306c; --ir:225; --ig:48;  --ib:108; }
-    .sc-youtube   { --ic:#ff4040; --ir:255; --ig:64;  --ib:64;  }
-
-    .sc-twitch .social-icon    { background:rgba(145,70,255,0.07);  border-color:rgba(145,70,255,0.25); }
-    .sc-discord .social-icon   { background:rgba(88,101,242,0.07);  border-color:rgba(88,101,242,0.25); }
-    .sc-x .social-icon         { background:rgba(231,233,234,0.04); border-color:rgba(231,233,234,0.15); }
-    .sc-tiktok .social-icon    { background:rgba(255,45,85,0.07);   border-color:rgba(255,45,85,0.25); }
-    .sc-instagram .social-icon { background:rgba(225,48,108,0.07);  border-color:rgba(225,48,108,0.25); }
-    .sc-youtube .social-icon   { background:rgba(255,64,64,0.07);   border-color:rgba(255,64,64,0.25); }
-
-    .sc-twitch .social-icon svg    { fill:rgba(145,70,255,0.55); }
-    .sc-discord .social-icon svg   { fill:rgba(88,101,242,0.55); }
-    .sc-x .social-icon svg         { fill:rgba(231,233,234,0.4); }
-    .sc-tiktok .social-icon svg    { fill:rgba(255,45,85,0.55); }
-    .sc-instagram .social-icon svg { fill:rgba(225,48,108,0.55); }
-    .sc-youtube .social-icon svg   { fill:rgba(255,64,64,0.55); }
-
-    .sc-twitch .social-name    { color:rgba(145,70,255,0.55); }
-    .sc-discord .social-name   { color:rgba(88,101,242,0.55); }
-    .sc-x .social-name         { color:rgba(231,233,234,0.4); }
-    .sc-tiktok .social-name    { color:rgba(255,45,85,0.55); }
-    .sc-instagram .social-name { color:rgba(225,48,108,0.55); }
-    .sc-youtube .social-name   { color:rgba(255,64,64,0.55); }
-
-    .sc-twitch::before    { background:#9146ff; }
-    .sc-discord::before   { background:#5865f2; }
-    .sc-x::before         { background:#e7e9ea; }
-    .sc-tiktok::before    { background:#ff2d55; }
-    .sc-instagram::before { background:#e1306c; }
-    .sc-youtube::before   { background:#ff4040; }
-
-    .sc-twitch:hover .social-icon    { background:rgba(145,70,255,0.18); border-color:#9146ff; box-shadow:0 0 16px rgba(145,70,255,0.45); }
-    .sc-discord:hover .social-icon   { background:rgba(88,101,242,0.18);  border-color:#5865f2; box-shadow:0 0 16px rgba(88,101,242,0.45); }
-    .sc-x:hover .social-icon         { background:rgba(231,233,234,0.1);  border-color:#e7e9ea; box-shadow:0 0 16px rgba(231,233,234,0.2); }
-    .sc-tiktok:hover .social-icon    { background:rgba(255,45,85,0.15);   border-color:#ff2d55; box-shadow:0 0 16px rgba(255,45,85,0.4); }
-    .sc-instagram:hover .social-icon { background:rgba(225,48,108,0.15);  border-color:#e1306c; box-shadow:0 0 16px rgba(225,48,108,0.4); }
-    .sc-youtube:hover .social-icon   { background:rgba(255,64,64,0.15);   border-color:#ff4040; box-shadow:0 0 16px rgba(255,64,64,0.4); }
-
-    .sc-twitch:hover .social-icon svg    { fill:#9146ff; }
-    .sc-discord:hover .social-icon svg   { fill:#5865f2; }
-    .sc-x:hover .social-icon svg         { fill:#e7e9ea; }
-    .sc-tiktok:hover .social-icon svg    { fill:#ff2d55; }
-    .sc-instagram:hover .social-icon svg { fill:#e1306c; }
-    .sc-youtube:hover .social-icon svg   { fill:#ff4040; }
-
-    .sc-twitch:hover .social-name    { color:#9146ff; }
-    .sc-discord:hover .social-name   { color:#5865f2; }
-    .sc-x:hover .social-name         { color:#e7e9ea; }
-    .sc-tiktok:hover .social-name    { color:#ff2d55; }
-    .sc-instagram:hover .social-name { color:#e1306c; }
-    .sc-youtube:hover .social-name   { color:#ff4040; }
-
-    /* ════════════════════════════════ */
-    /* FOOTER                          */
-    /* ════════════════════════════════ */
-    footer { border-top:1px solid var(--border); padding:1.75rem 2.5rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.75rem; }
-    .footer-text { font-size:0.67rem; color:var(--text-faint); letter-spacing:0.08em; }
-    .footer-text span { color:var(--accent); }
-    .footer-jp  { font-family:'Hiragino Kaku Gothic Pro','Noto Sans JP',sans-serif; font-size:0.7rem; color:var(--accent); opacity:0.18; letter-spacing:0.1em; }
-    .footer-top { font-size:0.67rem; color:var(--text-muted); text-decoration:none; letter-spacing:0.08em; transition:color 0.2s; }
-    .footer-top:hover { color:var(--accent); }
-
-    /* ════════════════════════════════ */
-    /* RESPONSIVE                      */
-    /* ════════════════════════════════ */
-    @media (max-width:900px) {
-      .tz-row { grid-template-columns:repeat(2,1fr); }
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
-    @media (max-width:768px) {
-      nav { padding:1rem 1.5rem; }
-      .nav-jp { display:none; }
-      #hero { padding-top:7rem; }
-      .sched-grid { grid-template-columns:repeat(4,1fr); }
-      .hero-jp-tr,.hero-jp-bl { display:none; }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
     }
-    @media (max-width:540px) {
-      .sched-grid { grid-template-columns:repeat(2,1fr); }
-      .tz-row { grid-template-columns:repeat(2,1fr); }
-      .socials-grid { grid-template-columns:repeat(3,1fr); }
-      .hero-btns { flex-direction:column; align-items:center; }
+
+    section[id], #contact, .hero { scroll-margin-top: 60px; }
+
+    /* ── Sticky Nav ───────────────────────────── */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(250, 250, 249, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0.6rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .nav-logo {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 500;
+      text-decoration: none;
+      letter-spacing: -0.01em;
+    }
+    .nav-logo-dot { color: var(--accent); }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.35rem;
+    }
+    .nav-links a {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .nav-btn {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 0.3rem 0.68rem;
+      background: var(--surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+    .nav-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+      background: var(--surface-subtle);
+    }
+
+    /* ── Compact Hero + Credentials Card ──────── */
+    .hero {
+      padding: 1.5rem 0 1.35rem;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 1.5rem;
+      align-items: center;
+    }
+    .hero-role {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--accent);
+      margin-bottom: 0.28rem;
+    }
+    .hero h1 {
+      font-size: clamp(1.75rem, 3.2vw, 2.28rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+      margin-bottom: 0.5rem;
+    }
+    .hero-summary {
+      font-size: 0.91rem;
+      color: var(--text-secondary);
+      line-height: 1.58;
+      margin-bottom: 0.95rem;
+      max-width: 62ch;
+    }
+    .print-links {
+      display: none;
+      font-family: var(--font-mono);
+      font-size: 8pt;
+      color: var(--text-secondary);
+      margin-top: 0.2rem;
+    }
+    .cta-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .btn-primary {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 0.45rem 0.95rem;
+      background: var(--accent);
+      color: #ffffff;
+      border: 1px solid var(--accent);
+      border-radius: 5px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+    .btn-secondary {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 0.45rem 0.85rem;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-secondary:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+    }
+
+    /* Tokyo Credentials & Visa Summary Card */
+    .hero-meta-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      overflow: hidden;
+    }
+    .hero-meta-row {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 0.5rem;
+      padding: 0.54rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      align-items: baseline;
+      font-size: 0.8rem;
+    }
+    .hero-meta-row:last-child { border-bottom: none; }
+    .hero-meta-row.highlight { border-left: 2px solid var(--accent); }
+    .hm-k {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+    .hero-meta-row.highlight .hm-k {
+      color: var(--accent);
+      font-weight: 500;
+    }
+    .hm-v {
+      color: var(--text);
+      font-weight: 500;
+      line-height: 1.4;
+    }
+
+    /* ── Sections ─────────────────────────────── */
+    .sec {
+      padding: 1.45rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .sec:last-of-type { border-bottom: none; }
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+    .sec-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text);
+    }
+
+    /* ── Experience & Education Side-by-Side ──── */
+    .exp-layout {
+      display: grid;
+      grid-template-columns: 1.58fr 1fr;
+      gap: 0.95rem;
+      align-items: stretch;
+    }
+    .exp-col {
+      display: flex;
+      flex-direction: column;
+    }
+    .exp-col .card,
+    .exp-col .edu-stack { flex: 1; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 1.05rem 1.2rem;
+    }
+    .exp-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.7rem;
+    }
+    .exp-role {
+      font-size: 0.97rem;
+      font-weight: 600;
+    }
+    .exp-company {
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+    }
+    .mono-meta {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+    .exp-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.52rem;
+    }
+    .exp-list li {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      padding-left: 0.9rem;
+      position: relative;
+      line-height: 1.5;
+    }
+    .exp-list li::before {
+      content: '–';
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+    }
+    .exp-list strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .edu-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .edu-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 0.95rem 1.05rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .edu-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.25rem;
+    }
+    .edu-name {
+      font-size: 0.89rem;
+      font-weight: 600;
+    }
+    .edu-desc {
+      font-size: 0.81rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* ── Trazos Editorial Background Carousel ─── */
+    .trazos-card {
+      position: relative;
+      overflow: hidden;
+      justify-content: space-between;
+    }
+    .trazos-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .trazos-slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+    .trazos-slide.pos-upper { object-position: center 22%; }
+    .trazos-slide.active { opacity: 1; }
+    .trazos-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(
+        95deg,
+        rgba(255, 255, 255, 0.96) 0%,
+        rgba(255, 255, 255, 0.88) 56%,
+        rgba(255, 255, 255, 0.52) 100%
+      );
+    }
+    .trazos-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.65rem;
+      height: 100%;
+    }
+    .trazos-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .trazos-dots {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .trazos-dot {
+      width: 18px;
+      height: 5px;
+      border-radius: 3px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.85);
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.15s ease, border-color 0.15s ease, width 0.15s ease;
+    }
+    .trazos-dot.active {
+      width: 24px;
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .trazos-links {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+    }
+    .trazos-inspect {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      padding: 0.16rem 0.48rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .trazos-inspect:hover {
+      background: var(--surface);
+      border-color: var(--text);
+    }
+    .trazos-as-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .trazos-as-link:hover {
+      color: var(--accent-hover);
+      text-decoration: underline;
+    }
+
+    /* ── Projects (3x2 Grid + Slim Extras) ────── */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .filter-btn {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      padding: 0.26rem 0.65rem;
+      background: var(--surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .filter-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+      background: var(--surface-subtle);
+    }
+    .filter-btn.active {
+      background: var(--text);
+      border-color: var(--text);
+      color: var(--bg);
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 0.95rem;
+    }
+    .proj-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 0.9rem 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.6rem;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .proj-card:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+    }
+    .proj-card.is-hidden { display: none; }
+    .proj-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      margin-bottom: 0.26rem;
+    }
+    .proj-cat {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      color: var(--text-muted);
+    }
+    .proj-links {
+      display: flex;
+      gap: 0.55rem;
+    }
+    .proj-link {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .proj-link:hover {
+      color: var(--accent-hover);
+      text-decoration: underline;
+    }
+    .proj-title {
+      font-size: 0.93rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+    .proj-sub {
+      font-weight: 400;
+      color: var(--text-muted);
+      font-size: 0.79rem;
+    }
+    .proj-desc {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.48;
+    }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+    }
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.1rem 0.42rem;
+    }
+
+    .extra-wrap.is-hidden { display: none; }
+    .extra-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 0.45rem;
+    }
+    .extra-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+    .extra-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.3rem 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.48rem 0.75rem;
+      font-size: 0.78rem;
+      line-height: 1.38;
+    }
+    .extra-item.is-hidden { display: none; }
+    .extra-item a {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--accent);
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+    .extra-item a:hover {
+      color: var(--accent-hover);
+      text-decoration: underline;
+    }
+    .extra-desc {
+      color: var(--text-secondary);
+    }
+
+    /* ── Stack + Contact Side-by-Side ─────────── */
+    .bottom-layout {
+      display: grid;
+      grid-template-columns: 1.58fr 1fr;
+      gap: 0.95rem;
+      align-items: stretch;
+    }
+    .bottom-col {
+      display: flex;
+      flex-direction: column;
+    }
+    .stack-table {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface);
+      overflow: hidden;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .stack-row {
+      display: grid;
+      grid-template-columns: 145px 1fr;
+      gap: 0.75rem;
+      padding: 0.62rem 1rem;
+      border-bottom: 1px solid var(--border);
+      align-items: baseline;
+      flex: 1;
+    }
+    .stack-row:last-child { border-bottom: none; }
+    .stack-k {
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .stack-v {
+      font-size: 0.81rem;
+      color: var(--text-secondary);
+    }
+
+    .contact-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 1rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.85rem;
+      flex: 1;
+    }
+    .contact-card h3 {
+      font-size: 0.94rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+    .contact-card p {
+      font-size: 0.81rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+    .contact-email-line {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+    }
+    .contact-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    /* ── Footer ───────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 0.95rem 0;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+    .footer-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .footer-top {
+      color: var(--text-secondary);
+      text-decoration: none;
+    }
+    .footer-top:hover { color: var(--text); }
+
+    /* ── Lightbox Modal ───────────────────────── */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background: rgba(20, 21, 24, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner {
+      max-width: 1060px;
+      width: 100%;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .lightbox-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      color: #fafaf9;
+    }
+    .lightbox-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+    .lightbox-caption {
+      font-size: 0.9rem;
+      color: #e5e3dc;
+      font-weight: 500;
+    }
+    .lightbox-views {
+      display: flex;
+      gap: 0.35rem;
+    }
+    .lightbox-views[hidden] { display: none; }
+    .lb-view-btn {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 0.25rem 0.58rem;
+      background: #23252c;
+      color: #d2d4dc;
+      border: 1px solid #4a4d55;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .lb-view-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .lightbox-close {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 0.3rem 0.7rem;
+      background: #23252c;
+      color: #fafaf9;
+      border: 1px solid #4a4d55;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .lightbox-close:hover { background: #373a44; }
+    .lightbox-img {
+      max-width: 100%;
+      max-height: calc(92vh - 3.4rem);
+      object-fit: contain;
+      border-radius: 6px;
+      background: #0e0f12;
+      margin: 0 auto;
+    }
+
+    /* ── Responsive ───────────────────────────── */
+    @media (max-width: 960px) {
+      .hero, .exp-layout, .bottom-layout { grid-template-columns: 1fr; }
+      .projects-grid, .extra-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .projects-grid, .extra-grid { grid-template-columns: 1fr; }
+      .stack-row, .hero-meta-row { grid-template-columns: 1fr; gap: 0.2rem; }
+      .nav-links { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition-duration: 0.01ms !important; }
+    }
+
+    /* ── Single-Page A4 Print CV ──────────────── */
+    @media print {
+      @page { size: A4; margin: 8mm 10mm; }
+      body { background: #ffffff; color: #141518; font-size: 8.8pt; line-height: 1.32; }
+      header, .filter-bar, .cta-row, .contact-actions, footer, .lightbox, .trazos-bg, .trazos-scrim, .trazos-controls { display: none !important; }
+      .print-links { display: block; }
+      .container { max-width: 100%; padding: 0; }
+      .hero { grid-template-columns: 1.38fr 1fr; padding: 0 0 0.35rem; gap: 0.65rem; }
+      .hero h1 { font-size: 15pt; margin-bottom: 0.15rem; }
+      .hero-summary { font-size: 8.4pt; margin-bottom: 0.2rem; max-width: none; }
+      .hero-meta-card { border-color: #d4d4d4; }
+      .hero-meta-row { padding: 0.22rem 0.45rem; font-size: 7.4pt; grid-template-columns: 78px 1fr; border-bottom-color: #d4d4d4; }
+      .sec { padding: 0.38rem 0; }
+      .sec-head { margin-bottom: 0.32rem; }
+      .sec-title { font-size: 10pt; }
+      .exp-layout, .bottom-layout { grid-template-columns: 1.64fr 1fr; gap: 0.45rem; }
+      .card, .edu-item, .proj-card, .stack-table, .contact-card {
+        border-color: #d4d4d4;
+        padding: 0.38rem 0.52rem;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .edu-stack { gap: 0.35rem; }
+      .exp-list { gap: 0.22rem; }
+      .exp-list li, .edu-desc, .proj-desc, .stack-v, .contact-card p { font-size: 7.8pt; line-height: 1.3; }
+      .projects-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.32rem; margin-bottom: 0.35rem; }
+      .extra-label { font-size: 7.2pt; margin-bottom: 0.2rem; }
+      .extra-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.26rem; }
+      .extra-item { padding: 0.24rem 0.42rem; font-size: 7.3pt; break-inside: avoid; }
+      .extra-desc { white-space: normal; }
+      .proj-card.is-hidden, .extra-item.is-hidden { display: flex !important; }
+      .extra-wrap.is-hidden { display: block !important; }
+      .stack-row { grid-template-columns: 98px 1fr; padding: 0.28rem 0.48rem; gap: 0.35rem; }
+      .proj-link { color: #141518; font-size: 7pt; }
+      .contact-card h3 { display: none; }
     }
   </style>
 </head>
 <body>
 
-  <div class="cursor" id="cursor"></div>
-  <div class="cursor-ring" id="cursor-ring"></div>
-  <div id="prog"></div>
-
-  <!-- ╔═══════╗ -->
-  <!-- ║  NAV  ║ -->
-  <!-- ╚═══════╝ -->
-  <nav>
-    <div class="nav-left">
-      <a href="#" class="nav-logo">samu<span class="p2">sanc</span></a>
-      <span class="nav-jp" aria-hidden="true">配信者</span>
-    </div>
-    <div class="live-pill" id="nav-live">
-      <div class="live-dot"></div>
-      <span id="nav-txt">OFFLINE</span>
-    </div>
-  </nav>
-
-  <!-- ╔══════════════════════════════════════╗ -->
-  <!-- ║  LIVE CONTENT (banner + stream)       ║ -->
-  <!-- ║  hidden by default, shown when live   ║ -->
-  <!-- ╚══════════════════════════════════════╝ -->
-  <div id="live-content">
-
-    <!-- Banner -->
-    <div id="live-banner">
-      <div class="banner-dot"></div>
-      <span class="banner-jp" aria-hidden="true">ライブ</span>
-      <span class="banner-text">¡ Estamos en Directo !</span>
-      <span class="banner-jp" aria-hidden="true">配信中</span>
-      <div class="banner-dot"></div>
-      <a href="https://www.twitch.tv/menostrece" class="banner-link" target="_blank" rel="noopener">
-        twitch.tv/menostrece &rarr;
-      </a>
-    </div>
-
-    <!-- Stream embed -->
-    <section id="stream">
-      <div class="stream-header">
-        <div class="stream-label-wrap">
-          <p class="stream-label">En directo en <span>Twitch</span></p>
-          <span class="stream-jp" aria-hidden="true">配信</span>
-        </div>
-        <a href="https://www.twitch.tv/menostrece" class="stream-ch-link" target="_blank" rel="noopener">
-          twitch.tv/menostrece &uarr;
-        </a>
+  <header>
+    <div class="nav-inner">
+      <a href="#top" class="nav-logo">samusanc<span class="nav-logo-dot">.</span></a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#experience" data-i18n="nav_exp">Experience</a>
+        <a href="#projects" data-i18n="nav_proj">Projects</a>
+        <a href="#stack" data-i18n="nav_stack">Stack</a>
+        <a href="#contact" data-i18n="nav_contact">Contact</a>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="nav-btn" id="print-cv" data-i18n="nav_pdf">Save PDF</button>
+        <button type="button" class="nav-btn" id="lang-toggle" aria-label="Switch language">日本語</button>
       </div>
-      <div class="stream-wrap">
-        <span class="stream-badge">EN VIVO</span>
-        <div class="stream-aspect">
-          <div class="stream-loading" id="stream-loading">
-            <div class="stream-loading-icon">&#9654;</div>
-            <p class="stream-loading-text">Cargando stream&hellip;</p>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero">
+      <div>
+        <p class="hero-role" data-i18n="hero_role">AI Systems &amp; Applied AI Engineer · Madrid → Tokyo</p>
+        <h1>Samuel Sánchez Varela</h1>
+        <p class="hero-summary" data-i18n="hero_summary">Production LLM/RAG and GPU pipeline engineer at TYPSA Digital Solutions, grounded in 42 Madrid C/C++ systems programming (Top 5 / 5,242). Seeking AI Systems or Applied AI roles in Tokyo.</p>
+        <p class="print-links">github.com/samusanc · linkedin.com/in/samuel-sanchez-v-438824213 · artstation.com/tagamy · samuelsv.work@gmail.com</p>
+        <div class="cta-row">
+          <a href="#projects" class="btn-primary" data-i18n="cta_projects">Projects</a>
+          <a href="https://github.com/samusanc" class="btn-secondary" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://www.linkedin.com/in/samuel-sanchez-v-438824213/" class="btn-secondary" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="mailto:samuelsv.work@gmail.com" class="btn-secondary" data-i18n="cta_email">Email</a>
+        </div>
+      </div>
+
+      <aside class="hero-meta-card" aria-label="Credentials and Tokyo visa summary">
+        <div class="hero-meta-row highlight">
+          <span class="hm-k" data-i18n="hm1_k">ITPEC FE</span>
+          <span class="hm-v" data-i18n="hm1_v">Passed · Oct 2026 · THFE26A0009</span>
+        </div>
+        <div class="hero-meta-row">
+          <span class="hm-k" data-i18n="hm2_k">Japan Visa</span>
+          <span class="hm-v" data-i18n="hm2_v">Engineer Visa Eligible · WHV Ready</span>
+        </div>
+        <div class="hero-meta-row">
+          <span class="hm-k" data-i18n="hm3_k">42 Madrid</span>
+          <span class="hm-v" data-i18n="hm3_v">Level 21.14 · Top 5 / 5,242 · RNCP Lv.7</span>
+        </div>
+        <div class="hero-meta-row">
+          <span class="hm-k" data-i18n="hm4_k">Languages</span>
+          <span class="hm-v" data-i18n="hm4_v">English (Full Prof.) · Japanese (N4–N3)</span>
+        </div>
+      </aside>
+    </section>
+
+    <section id="experience" class="sec">
+      <div class="exp-layout">
+        <div class="exp-col">
+          <div class="sec-head">
+            <h2 class="sec-title" data-i18n="exp_title">Experience</h2>
           </div>
-          <div id="twitch-player"></div>
+          <article class="card">
+            <div class="exp-header">
+              <div>
+                <h3 class="exp-role" data-i18n="typsa_role">Software Engineer — AI Systems &amp; Automation</h3>
+                <p class="exp-company" data-i18n="typsa_company">TYPSA Digital Solutions · Madrid, Spain</p>
+              </div>
+              <span class="mono-meta" data-i18n="typsa_period">Full-Time · Feb 2025 – Present</span>
+            </div>
+            <ul class="exp-list">
+              <li><strong data-i18n="exp_b1_t">Production RAG Assistant:</strong> <span data-i18n="exp_b1_d">Built a retrieval assistant for Spanish public administrations using OpenAI APIs, MongoDB Atlas vector search, Azure TTS, and Unreal Engine; cut API response latency ~60% (sub-800ms) across thousands of regulatory records via contextual chunking and metadata filtering.</span></li>
+              <li><strong data-i18n="exp_b2_t">3D AI Pipeline (NeRF + k3s):</strong> <span data-i18n="exp_b2_d">Automated video-to-3D NeRF reconstruction in Docker; parallelized GPU job scheduling across a k3s cluster, cutting multi-scene batch processing time by &gt;50%.</span></li>
+              <li><strong data-i18n="exp_b3_t">Headless UE5 Release CI/CD:</strong> <span data-i18n="exp_b3_d">Engineered Unreal Python mesh decimation, LOD optimization, and zero-touch Meta Store/cloud deployment triggered on GitHub push, saving 10+ engineering hours per release.</span></li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="exp-col">
+          <div class="sec-head">
+            <h2 class="sec-title" data-i18n="edu_title">Education</h2>
+          </div>
+          <div class="edu-stack">
+            <div class="edu-item">
+              <div class="edu-top">
+                <h3 class="edu-name">42 Madrid (École 42)</h3>
+                <span class="mono-meta" data-i18n="edu1_dates">Oct 2022 – Sep 2026</span>
+              </div>
+              <p class="edu-desc" data-i18n="edu1_desc">Level 21.14 · Top 5 / 5,242 · RNCP Level 7 (IT Architecture, M.Sc. eq.). POSIX C, C++17, Linux networking, binary security, Docker/k3s, Computer Vision.</p>
+            </div>
+
+            <div class="edu-item trazos-card" id="trazos-card">
+              <div class="trazos-bg" aria-hidden="true">
+                <img class="trazos-slide active" src="assets/art/monorail-render.jpg" alt="" />
+                <img class="trazos-slide" src="assets/art/street-render.jpg" alt="" />
+                <img class="trazos-slide" src="assets/art/pagoda-render.jpg" alt="" />
+                <img class="trazos-slide pos-upper" src="assets/art/pharmacy-pbr.jpg" alt="" />
+              </div>
+              <div class="trazos-scrim" aria-hidden="true"></div>
+              <div class="trazos-content">
+                <div>
+                  <div class="edu-top">
+                    <h3 class="edu-name" data-i18n="edu2_name">Trazos — 3D &amp; VFX School (Madrid)</h3>
+                    <span class="mono-meta" data-i18n="edu2_dates">Oct 2022 – Mar 2026</span>
+                  </div>
+                  <p class="edu-desc" data-i18n="edu2_desc">Degree program in 3D Modeling, Animation &amp; VFX — real-time asset pipelines and procedural shaders.</p>
+                </div>
+                <div class="trazos-controls">
+                  <div class="trazos-dots" role="group" aria-label="Select background 3D study">
+                    <button type="button" class="trazos-dot active" data-slide="0" aria-label="Study 1: Elevated Monorail" aria-pressed="true"></button>
+                    <button type="button" class="trazos-dot" data-slide="1" aria-label="Study 2: Japanese Alleyway" aria-pressed="false"></button>
+                    <button type="button" class="trazos-dot" data-slide="2" aria-label="Study 3: Pagoda Tower" aria-pressed="false"></button>
+                    <button type="button" class="trazos-dot" data-slide="3" aria-label="Study 4: Madrid 24H Pharmacy" aria-pressed="false"></button>
+                  </div>
+                  <div class="trazos-links">
+                    <button type="button" class="trazos-inspect" id="trazos-inspect" data-i18n="art_inspect">Inspect &nearr;</button>
+                    <a href="https://www.artstation.com/tagamy" class="trazos-as-link" target="_blank" rel="noopener">ArtStation &rarr;</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-  </div><!-- /#live-content -->
-
-  <!-- ╔════════╗ -->
-  <!-- ║  HERO  ║ -->
-  <!-- ╚════════╝ -->
-  <section id="hero">
-    <canvas id="hero-canvas"></canvas>
-    <div class="hero-grid"></div>
-    <div class="hero-radial"></div>
-    <span class="hero-jp-tr" aria-hidden="true">開発者<br>ライブ<br>日本語</span>
-    <span class="hero-jp-bl" aria-hidden="true">ゲーム　深夜</span>
-    <div class="hero-content">
-      <p class="hero-eyebrow">Dev Indie &middot; IA &amp; Software &middot; 日本語勉強中</p>
-      <h1 class="hero-name">
-        <span class="hero-name-solid"><span class="glitch" data-text="samu">samu</span></span>
-        <span class="hero-name-outline">sanc<span class="accent-dot">.</span></span>
-      </h1>
-      <div class="hero-bio">
-        <p>Aquí podemos observar al <em>desarrollador indie</em> en su hábitat natural. Esta curiosa criatura crea videojuegos, experimenta con <em>inteligencia artificial</em> y ocasionalmente habla de tecnología con una energía inquietante. Los científicos han confirmado que pronto iniciará su proceso de <em>migración hacia tierras orientales</em>, aunque el espécimen aún no ha dado más detalles...</p>
-      </div>
-      <div class="hero-btns">
-        <a href="https://www.twitch.tv/menostrece" class="btn-watch" target="_blank" rel="noopener">&#9654;&nbsp; Ver en Directo</a>
-        <a href="https://discord.gg/" class="btn-disc" target="_blank" rel="noopener">Únete al Discord</a>
-      </div>
-    </div>
-    <div class="hero-scroll"><div class="scroll-bar"></div></div>
-  </section>
-
-  <!-- ╔══════════╗ -->
-  <!-- ║ SCHEDULE ║ -->
-  <!-- ╚══════════╝ -->
-  <section id="schedule">
-    <p class="sec-label">Horario</p>
-    <h2 class="sec-title">Cuándo <em>Streameo</em></h2>
-    <span class="sec-jp" aria-hidden="true">配信スケジュール</span>
-
-    <div class="sched-grid">
-      <div class="sched-day"><p class="day-name">Lun</p><p class="day-off">Descanso</p></div>
-
-      <div class="sched-day active">
-        <p class="day-name">Mar</p>
-        <p class="day-time">18:30</p>
-        <span class="day-tag">IA &amp; Dev</span>
-      </div>
-
-      <div class="sched-day"><p class="day-name">Mié</p><p class="day-off">Descanso</p></div>
-
-      <div class="sched-day active">
-        <p class="day-name">Jue</p>
-        <p class="day-time">18:30</p>
-        <span class="day-tag">Indie Dev</span>
-      </div>
-
-      <div class="sched-day"><p class="day-name">Vie</p><p class="day-off">Descanso</p></div>
-
-      <div class="sched-day active">
-        <p class="day-name">Sáb</p>
-        <p class="day-time">18:30</p>
-        <span class="day-tag">Gaming</span>
-      </div>
-
-      <div class="sched-day active">
-        <p class="day-name">Dom</p>
-        <p class="day-time">18:30</p>
-        <span class="day-tag">Experimental</span>
-      </div>
-    </div>
-
-    <!-- Timezone conversions -->
-    <div class="tz-row">
-      <div class="tz-item">
-        <span class="tz-flag">🇪🇸</span>
-        <div class="tz-info">
-          <span class="tz-country">España</span>
-          <span class="tz-time">18:30</span>
-          <span class="tz-note">CET/CEST</span>
+    <section id="projects" class="sec">
+      <div class="sec-head">
+        <h2 class="sec-title" data-i18n="proj_title">Selected Engineering Repositories</h2>
+        <div class="filter-bar" role="group" aria-label="Filter repositories by category">
+          <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true" data-i18n="flt_all">All</button>
+          <button type="button" class="filter-btn" data-filter="ai" aria-pressed="false" data-i18n="flt_ai">AI &amp; ML</button>
+          <button type="button" class="filter-btn" data-filter="systems" aria-pressed="false" data-i18n="flt_sys">Systems &amp; Infra</button>
+          <button type="button" class="filter-btn" data-filter="japan" aria-pressed="false" data-i18n="flt_jp">Japanese Study &amp; Web</button>
         </div>
       </div>
-      <div class="tz-item">
-        <span class="tz-flag">🇲🇽</span>
-        <div class="tz-info">
-          <span class="tz-country">México</span>
-          <span class="tz-time">10:30</span>
-          <span class="tz-note">CST (UTC-6)</span>
+
+      <div class="projects-grid">
+        <article class="proj-card" data-cat="ai">
+          <div>
+            <div class="proj-top">
+              <span class="proj-cat" data-i18n="cat_rag">RAG · Semantic Search</span>
+              <div class="proj-links">
+                <a href="https://github.com/samusanc/RAGodot" class="proj-link" target="_blank" rel="noopener">GitHub</a>
+              </div>
+            </div>
+            <h3 class="proj-title">RAGodot <span class="proj-sub">· Qwen3-Embedding-8B</span></h3>
+            <p class="proj-desc" data-i18n="pr_rag_desc">Multi-tier LLM chunker (Gemini/Qwen3-14B health-tracked worker pools) indexing official Godot docs into ChromaDB via Qwen3-Embedding-8B.</p>
+          </div>
+          <div class="tags">
+            <span class="tag">Python</span>
+            <span class="tag">ChromaDB</span>
+            <span class="tag">Qwen3-Embedding</span>
+          </div>
+        </article>
+
+        <article class="proj-card" data-cat="ai">
+          <div>
+            <div class="proj-top">
+              <span class="proj-cat" data-i18n="cat_cv">Vision · PyTorch</span>
+              <div class="proj-links">
+                <a href="https://github.com/samusanc/leaffliction" class="proj-link" target="_blank" rel="noopener">GitHub</a>
+              </div>
+            </div>
+            <h3 class="proj-title">leaffliction</h3>
+            <p class="proj-desc" data-i18n="pr_leaf_desc">8-class Apple/Grape leaf disease CLI (pip install): Plotly EDA, 6 geometric augmentations, 6-stage PlantCV extraction, and PyTorch ImageMLP.</p>
+          </div>
+          <div class="tags">
+            <span class="tag">Python</span>
+            <span class="tag">PyTorch</span>
+            <span class="tag">CUDA 12</span>
+          </div>
+        </article>
+
+        <article class="proj-card" data-cat="ai">
+          <div>
+            <div class="proj-top">
+              <span class="proj-cat" data-i18n="cat_agents">Multi-Agent · Team</span>
+              <div class="proj-links">
+                <a href="https://github.com/samusanc/Zappy" class="proj-link" target="_blank" rel="noopener">Zappy</a>
+                <a href="https://github.com/samusanc/zappy_ai" class="proj-link" target="_blank" rel="noopener">zappy_ai</a>
+              </div>
+            </div>
+            <h3 class="proj-title">Zappy</h3>
+            <p class="proj-desc" data-i18n="pr_zappy_desc">Umbrella multi-agent simulation uniting my Godot 4 client &amp; Make/submodule orchestration with a forked C++17 TCP server and Python/NumPy AI client.</p>
+          </div>
+          <div class="tags">
+            <span class="tag">Python</span>
+            <span class="tag">C++17</span>
+            <span class="tag">Godot 4</span>
+          </div>
+        </article>
+
+        <article class="proj-card" data-cat="systems">
+          <div>
+            <div class="proj-top">
+              <span class="proj-cat" data-i18n="cat_sys">Systems · C++</span>
+              <div class="proj-links">
+                <a href="https://github.com/samusanc/webserver" class="proj-link" target="_blank" rel="noopener">GitHub</a>
+              </div>
+            </div>
+            <h3 class="proj-title">webserver</h3>
+            <p class="proj-desc" data-i18n="pr_web_desc">Non-blocking HTTP/1.1 server built from scratch in C++ using POSIX poll() and fcntl() socket multiplexing, virtual host config, uploads, and CGI.</p>
+          </div>
+          <div class="tags">
+            <span class="tag">C++</span>
+            <span class="tag">poll() / POSIX</span>
+            <span class="tag">HTTP/1.1</span>
+          </div>
+        </article>
+
+        <article class="proj-card" data-cat="systems">
+          <div>
+            <div class="proj-top">
+              <span class="proj-cat" data-i18n="cat_infra">Cloud · IaC</span>
+              <div class="proj-links">
+                <a href="https://github.com/samusanc/Cloud-1-deployment" class="proj-link" target="_blank" rel="noopener">GitHub</a>
+              </div>
+            </div>
+            <h3 class="proj-title">Cloud-1-deployment</h3>
+            <p class="proj-desc" data-i18n="pr_cloud_desc">Idempotent Terraform + cloud-init pipeline provisioning configurable multi-node Azure Ubuntu 22.04 VMs with TLS Docker stacks (ports 22/80/443 only).</p>
+          </div>
+          <div class="tags">
+            <span class="tag">Terraform</span>
+            <span class="tag">Azure</span>
+            <span class="tag">Docker</span>
+          </div>
+        </article>
+
+        <article class="proj-card" data-cat="japan">
+          <div>
+            <div class="proj-top">
+              <span class="proj-cat" data-i18n="cat_jp">Japanese Study · Web</span>
+              <div class="proj-links">
+                <a href="https://samusanc.github.io/japanese-page/" class="proj-link" target="_blank" rel="noopener" data-i18n="live_demo">Live Demo</a>
+                <a href="https://github.com/samusanc/japanese-page" class="proj-link" target="_blank" rel="noopener">GitHub</a>
+              </div>
+            </div>
+            <h3 class="proj-title">活用! Katsuyo <span class="proj-sub">· japanese-page</span></h3>
+            <p class="proj-desc" data-i18n="pr_katsuyo_desc">Mobile-first JLPT N5–N4 conjugation &amp; 250-kanji stroke-order trainer with modular JS services, edge-tts audio, and optional Supabase leaderboards.</p>
+          </div>
+          <div class="tags">
+            <span class="tag">JavaScript</span>
+            <span class="tag">JLPT N5–N4</span>
+            <span class="tag">Kanji</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="extra-wrap" id="extra-wrap">
+        <p class="extra-label" data-i18n="extra_label">Additional Systems, Math &amp; Tooling Repositories</p>
+        <div class="extra-grid">
+          <div class="extra-item" data-cat="ai">
+            <a href="https://github.com/samusanc/Gomoku" target="_blank" rel="noopener">Gomoku</a>
+            <span class="extra-desc" data-i18n="sup_gomoku">C heuristic search AI + Godot UI</span>
+          </div>
+          <div class="extra-item" data-cat="systems">
+            <a href="https://github.com/samusanc/Rainfall" target="_blank" rel="noopener">Rainfall</a>
+            <span class="extra-desc" data-i18n="sup_rain">Linux ELF binary exploitation</span>
+          </div>
+          <div class="extra-item" data-cat="systems">
+            <a href="https://github.com/samusanc/matrix" target="_blank" rel="noopener">matrix</a>
+            <span class="extra-desc" data-i18n="sup_mat">C++ vectors, matrices &amp; tensors</span>
+          </div>
+          <div class="extra-item" data-cat="systems">
+            <a href="https://github.com/samusanc/Inception" target="_blank" rel="noopener">Inception</a>
+            <span class="extra-desc" data-i18n="sup_inc">Multi-container Docker stack</span>
+          </div>
+          <div class="extra-item" data-cat="systems">
+            <a href="https://github.com/samusanc/Minishell" target="_blank" rel="noopener">Minishell</a>
+            <span class="extra-desc" data-i18n="sup_mini">POSIX shell interpreter in C</span>
+          </div>
+          <div class="extra-item" data-cat="japan">
+            <a href="https://github.com/samusanc/Japanese-anki-cards" target="_blank" rel="noopener">Japanese-anki-cards</a>
+            <span class="extra-desc" data-i18n="sup_anki">Python TTS &amp; Anki deck builder</span>
+          </div>
         </div>
       </div>
-      <div class="tz-item">
-        <span class="tz-flag">🇨🇴</span>
-        <div class="tz-info">
-          <span class="tz-country">Colombia</span>
-          <span class="tz-time">11:30</span>
-          <span class="tz-note">COT (UTC-5)</span>
+    </section>
+
+    <section id="stack" class="sec">
+      <div class="bottom-layout">
+        <div class="bottom-col">
+          <div class="sec-head">
+            <h2 class="sec-title" data-i18n="stk_title">Technical Stack</h2>
+          </div>
+          <div class="stack-table">
+            <div class="stack-row">
+              <div class="stack-k" data-i18n="st1_k">AI &amp; ML</div>
+              <div class="stack-v">Python, PyTorch, OpenAI APIs, RAG, Qwen3-Embedding, Ollama, NeRF</div>
+            </div>
+            <div class="stack-row">
+              <div class="stack-k" data-i18n="st2_k">Systems &amp; C/C++</div>
+              <div class="stack-v">POSIX C, Modern C++17, Non-Blocking Sockets (poll/fcntl), HTTP/1.1, Linux &amp; GDB</div>
+            </div>
+            <div class="stack-row">
+              <div class="stack-k" data-i18n="st3_k">Cloud &amp; Infra</div>
+              <div class="stack-v">Docker, Kubernetes (k3s), Terraform, Microsoft Azure, cloud-init, GitHub Actions, UE5 Python</div>
+            </div>
+            <div class="stack-row">
+              <div class="stack-k" data-i18n="st4_k">Data &amp; Tooling</div>
+              <div class="stack-v">MongoDB Atlas Vector Search, ChromaDB, Supabase, NumPy, PlantCV, Plotly, GNU Make</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="contact" class="bottom-col">
+          <div class="sec-head">
+            <h2 class="sec-title" data-i18n="cnt_title">Contact</h2>
+          </div>
+          <div class="contact-card">
+            <div>
+              <h3 data-i18n="cnt_h">Open to Tokyo AI Systems &amp; Applied AI Roles</h3>
+              <p data-i18n="cnt_p">English-first or bilingual global engineering teams in Tokyo (on-site or hybrid).</p>
+              <p class="contact-email-line">samuelsv.work@gmail.com</p>
+            </div>
+            <div class="contact-actions">
+              <button type="button" class="btn-primary" id="copy-email" data-email="samuelsv.work@gmail.com" data-i18n="btn_copy">Copy Email</button>
+              <a href="https://www.linkedin.com/in/samuel-sanchez-v-438824213/" class="btn-secondary" target="_blank" rel="noopener">LinkedIn</a>
+              <a href="https://github.com/samusanc" class="btn-secondary" target="_blank" rel="noopener">GitHub</a>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="tz-item">
-        <span class="tz-flag">🇦🇷</span>
-        <div class="tz-info">
-          <span class="tz-country">Argentina</span>
-          <span class="tz-time">13:30</span>
-          <span class="tz-note">ART (UTC-3)</span>
-        </div>
-      </div>
-    </div>
+    </section>
+  </main>
 
-    <p class="sched-note">
-      Martes — <span>IA &amp; Software</span> &nbsp;·&nbsp;
-      Jueves — <span>Indie Dev</span> &nbsp;·&nbsp;
-      Sábado — <span>Gaming</span> &nbsp;·&nbsp;
-      Domingo — <span>Experimental</span>
-      &nbsp;&nbsp;|&nbsp;&nbsp;
-      El horario puede variar — sígueme en Twitch o únete al <span>Discord</span> para actualizaciones.
-    </p>
-  </section>
-
-  <!-- ╔═════════╗ -->
-  <!-- ║ SOCIALS ║ -->
-  <!-- ╚═════════╝ -->
-  <section id="socials">
-    <p class="sec-label">Redes Sociales</p>
-    <h2 class="sec-title">Sígueme <em>Por Ahí</em></h2>
-    <span class="sec-jp" aria-hidden="true">フォローしてください</span>
-    <div class="socials-grid">
-
-      <a href="https://www.twitch.tv/menostrece" class="social-card sc-twitch" target="_blank" rel="noopener">
-        <div class="social-icon">
-          <svg viewBox="0 0 24 24"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/></svg>
-        </div>
-        <p class="social-name">Twitch</p>
-        <p class="social-handle">menostrece</p>
-      </a>
-
-      <a href="https://discord.gg/" class="social-card sc-discord" target="_blank" rel="noopener">
-        <div class="social-icon">
-          <svg viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
-        </div>
-        <p class="social-name">Discord</p>
-        <p class="social-handle">Únete al servidor</p>
-      </a>
-
-      <a href="https://x.com/samusanc" class="social-card sc-x" target="_blank" rel="noopener">
-        <div class="social-icon">
-          <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-        </div>
-        <p class="social-name">X</p>
-        <p class="social-handle">@samusanc</p>
-      </a>
-
-      <a href="https://www.tiktok.com/@samusanc" class="social-card sc-tiktok" target="_blank" rel="noopener">
-        <div class="social-icon">
-          <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.79 1.52V6.76a4.85 4.85 0 0 1-1.02-.07z"/></svg>
-        </div>
-        <p class="social-name">TikTok</p>
-        <p class="social-handle">@samusanc</p>
-      </a>
-
-      <a href="https://www.instagram.com/samusanc" class="social-card sc-instagram" target="_blank" rel="noopener">
-        <div class="social-icon">
-          <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
-        </div>
-        <p class="social-name">Instagram</p>
-        <p class="social-handle">@samusanc</p>
-      </a>
-
-      <a href="https://www.youtube.com/@samusanc" class="social-card sc-youtube" target="_blank" rel="noopener">
-        <div class="social-icon">
-          <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
-        </div>
-        <p class="social-name">YouTube</p>
-        <p class="social-handle">@samusanc</p>
-      </a>
-
-    </div>
-  </section>
-
-  <!-- ╔════════╗ -->
-  <!-- ║ FOOTER ║ -->
-  <!-- ╚════════╝ -->
   <footer>
-    <p class="footer-text">samusanc <span>&middot;</span> 2025</p>
-    <span class="footer-jp" aria-hidden="true">ありがとう</span>
-    <a href="#" class="footer-top">&uarr; Volver arriba</a>
+    <div class="footer-inner">
+      <span>&copy; 2026 Samuel Sánchez Varela · samusanc</span>
+      <a href="#top" class="footer-top" data-i18n="back_top">&uarr; Top</a>
+    </div>
   </footer>
 
-  <!-- Twitch Player SDK (official: https://player.twitch.tv/js/embed/v1.js) -->
-  <script src="https://player.twitch.tv/js/embed/v1.js"></script>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption">
+    <div class="lightbox-inner">
+      <div class="lightbox-bar">
+        <div class="lightbox-left">
+          <span class="lightbox-caption" id="lightbox-caption"></span>
+          <div class="lightbox-views" id="lightbox-views"></div>
+        </div>
+        <button type="button" class="lightbox-close" id="lightbox-close" data-i18n="lb_close">Close (Esc)</button>
+      </div>
+      <img class="lightbox-img" id="lightbox-img" alt="" />
+    </div>
+  </div>
+
   <script>
-    // ── Cursor ────────────────────────────────
-    const cursor=document.getElementById('cursor'),ring=document.getElementById('cursor-ring');
-    let mx=0,my=0,rx=0,ry=0;
-    document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.left=(mx-4)+'px';cursor.style.top=(my-4)+'px';});
-    (function A(){rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(A);})();
-    document.querySelectorAll('a,button,.sched-day,.social-card').forEach(el=>{
-      el.addEventListener('mouseenter',()=>{cursor.style.transform='scale(2.5)';ring.style.width=ring.style.height='48px';});
-      el.addEventListener('mouseleave',()=>{cursor.style.transform='scale(1)';ring.style.width=ring.style.height='28px';});
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const projectCards = document.querySelectorAll('.proj-card');
+    const extraWrap = document.getElementById('extra-wrap');
+    const extraItems = document.querySelectorAll('.extra-item');
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const filter = btn.dataset.filter;
+        filterButtons.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+
+        projectCards.forEach((card) => {
+          const match = filter === 'all' || card.dataset.cat === filter;
+          card.classList.toggle('is-hidden', !match);
+        });
+
+        let visibleExtras = 0;
+        extraItems.forEach((item) => {
+          const match = filter === 'all' || item.dataset.cat === filter;
+          item.classList.toggle('is-hidden', !match);
+          if (match) visibleExtras += 1;
+        });
+        extraWrap.classList.toggle('is-hidden', visibleExtras === 0);
+      });
     });
 
-    // ── Scroll Progress ───────────────────────
-    window.addEventListener('scroll',()=>{
-      const s=document.documentElement.scrollTop,h=document.documentElement.scrollHeight-window.innerHeight;
-      document.getElementById('prog').style.width=(s/h*100)+'%';
+    const artKeys = ['monorail', 'street', 'pagoda', 'pharmacy'];
+    const artCatalog = {
+      monorail: {
+        en: 'Elevated Monorail — Stylized NPR Study',
+        jp: '高架モノレール — スタイライズドNPR習作',
+        views: [
+          { key: 'view_render', src: 'assets/art/monorail-render.jpg' },
+          { key: 'view_wire', src: 'assets/art/monorail-wireframe.jpg' }
+        ]
+      },
+      street: {
+        en: 'Japanese Alleyway — Procedural Toon Shader',
+        jp: '日本の路地裏 — プロシージャル・トゥーンシェーダー',
+        views: [
+          { key: 'view_render', src: 'assets/art/street-render.jpg' },
+          { key: 'view_wire', src: 'assets/art/street-wireframe.jpg' },
+          { key: 'view_shader', src: 'assets/art/street-shader.jpg' }
+        ]
+      },
+      pagoda: {
+        en: 'Pagoda Tower — Modular Architecture',
+        jp: '五重塔風タワー — モジュラー建築モデル',
+        views: [
+          { key: 'view_render', src: 'assets/art/pagoda-render.jpg' },
+          { key: 'view_wire', src: 'assets/art/pagoda-wireframe.jpg' }
+        ]
+      },
+      pharmacy: {
+        en: 'Madrid 24H Pharmacy — Night PBR Study',
+        jp: 'マドリード24時間薬局 — 夜間PBR習作',
+        views: [
+          { key: 'view_render', src: 'assets/art/pharmacy-pbr.jpg' }
+        ]
+      }
+    };
+
+    const pageMeta = {
+      en: {
+        title: 'Samuel Sánchez Varela (samusanc) — AI Systems & Applied AI Engineer',
+        desc: 'AI Systems & Applied AI Engineer combining production RAG and GPU pipeline delivery at TYPSA Digital Solutions with C/C++ systems engineering from 42 Madrid (Top 5 / 5,242) and passed ITPEC FE. Open to Tokyo.'
+      },
+      jp: {
+        title: 'Samuel Sánchez Varela (samusanc) — AIシステム / Applied AI エンジニア',
+        desc: 'TYPSA Digital Solutionsでの本番RAG・GPUパイプライン開発経験、42 Madrid（上位5名）のC/C++素養、ITPEC FE合格実績を持つエンジニア。東京でのAIシステム／Applied AI職を志望。'
+      }
+    };
+
+    const i18n = {
+      en: {
+        nav_exp: 'Experience',
+        nav_proj: 'Projects',
+        nav_stack: 'Stack',
+        nav_contact: 'Contact',
+        nav_pdf: 'Save PDF',
+        hero_role: 'AI Systems & Applied AI Engineer · Madrid → Tokyo',
+        hero_summary: 'Production LLM/RAG and GPU pipeline engineer at TYPSA Digital Solutions, grounded in 42 Madrid C/C++ systems programming (Top 5 / 5,242) and ITPEC FE certified. Seeking AI Systems or Applied AI roles in Tokyo.',
+        cta_projects: 'Projects',
+        cta_email: 'Email',
+        hm1_k: 'ITPEC FE',
+        hm1_v: 'Passed · Oct 2026 · THFE26A0009',
+        hm2_k: 'Japan Visa',
+        hm2_v: 'Engineer Visa Eligible · WHV Ready',
+        hm3_k: '42 Madrid',
+        hm3_v: 'Level 21.14 · Top 5 / 5,242 · RNCP Lv.7',
+        hm4_k: 'Languages',
+        hm4_v: 'English (Full Prof.) · Japanese (N4–N3)',
+        exp_title: 'Experience',
+        edu_title: 'Education',
+        typsa_role: 'Software Engineer — AI Systems & Automation',
+        typsa_company: 'TYPSA Digital Solutions · Madrid, Spain',
+        typsa_period: 'Full-Time · Feb 2025 – Present',
+        exp_b1_t: 'Production RAG Assistant:',
+        exp_b1_d: 'Built a retrieval assistant for Spanish public administrations using OpenAI APIs, MongoDB Atlas vector search, Azure TTS, and Unreal Engine; cut API response latency ~60% (sub-800ms) across thousands of regulatory records via contextual chunking and metadata filtering.',
+        exp_b2_t: '3D AI Pipeline (NeRF + k3s):',
+        exp_b2_d: 'Automated video-to-3D NeRF reconstruction in Docker; parallelized GPU job scheduling across a k3s cluster, cutting multi-scene batch processing time by >50%.',
+        exp_b3_t: 'Headless UE5 Release CI/CD:',
+        exp_b3_d: 'Engineered Unreal Python mesh decimation, LOD optimization, and zero-touch Meta Store/cloud deployment triggered on GitHub push, saving 10+ engineering hours per release.',
+        edu1_dates: 'Oct 2022 – Sep 2026',
+        edu1_desc: 'Level 21.14 · Top 5 / 5,242 · RNCP Level 7 (IT Architecture, M.Sc. eq.). POSIX C, C++17, Linux networking, binary security, Docker/k3s, Computer Vision.',
+        edu2_name: 'Trazos — 3D & VFX School (Madrid)',
+        edu2_dates: 'Oct 2022 – Mar 2026',
+        edu2_desc: 'Degree program in 3D Modeling, Animation & VFX — real-time asset pipelines and procedural shaders.',
+        art_inspect: 'Inspect ↗',
+        proj_title: 'Selected Engineering Repositories',
+        flt_all: 'All',
+        flt_ai: 'AI & ML',
+        flt_sys: 'Systems & Infra',
+        flt_jp: 'Japanese Study & Web',
+        cat_rag: 'RAG · Semantic Search',
+        pr_rag_desc: 'Multi-tier LLM chunker (Gemini/Qwen3-14B health-tracked worker pools) indexing official Godot docs into ChromaDB via Qwen3-Embedding-8B.',
+        cat_cv: 'Vision · PyTorch',
+        pr_leaf_desc: '8-class Apple/Grape leaf disease CLI (pip install): Plotly EDA, 6 geometric augmentations, 6-stage PlantCV extraction, and PyTorch ImageMLP.',
+        cat_agents: 'Multi-Agent · Team',
+        pr_zappy_desc: 'Umbrella multi-agent simulation uniting my Godot 4 client & Make/submodule orchestration with a forked C++17 TCP server and Python/NumPy AI client.',
+        cat_sys: 'Systems · C++',
+        pr_web_desc: 'Non-blocking HTTP/1.1 server built from scratch in C++ using POSIX poll() and fcntl() socket multiplexing, virtual host config, uploads, and CGI.',
+        cat_infra: 'Cloud · IaC',
+        pr_cloud_desc: 'Idempotent Terraform + cloud-init pipeline provisioning configurable multi-node Azure Ubuntu 22.04 VMs with TLS Docker stacks (ports 22/80/443 only).',
+        cat_jp: 'Japanese Study · Web',
+        live_demo: 'Live Demo',
+        pr_katsuyo_desc: 'Mobile-first JLPT N5–N4 conjugation & 250-kanji stroke-order trainer with modular JS services, edge-tts audio, and optional Supabase leaderboards.',
+        extra_label: 'Additional Systems, Math & Tooling Repositories',
+        sup_gomoku: 'C heuristic search AI + Godot UI',
+        sup_rain: 'Linux ELF binary exploitation',
+        sup_mat: 'C++ vectors, matrices & tensors',
+        sup_inc: 'Multi-container Docker stack',
+        sup_mini: 'POSIX shell interpreter in C',
+        sup_anki: 'Python TTS & Anki deck builder',
+        stk_title: 'Technical Stack',
+        st1_k: 'AI & ML',
+        st2_k: 'Systems & C/C++',
+        st3_k: 'Cloud & Infra',
+        st4_k: 'Data & Tooling',
+        cnt_title: 'Contact',
+        cnt_h: 'Open to Tokyo AI Systems & Applied AI Roles',
+        cnt_p: 'English-first or bilingual global engineering teams in Tokyo (on-site or hybrid).',
+        btn_copy: 'Copy Email',
+        btn_copied: 'Copied!',
+        back_top: '↑ Top',
+        view_render: 'Render',
+        view_wire: 'Wireframe',
+        view_shader: 'Shader Graph',
+        lb_close: 'Close (Esc)'
+      },
+      jp: {
+        nav_exp: '職務経歴',
+        nav_proj: '開発実績',
+        nav_stack: '技術スタック',
+        nav_contact: '連絡先',
+        nav_pdf: 'PDF保存',
+        hero_role: 'AI Systems & Applied AI Engineer（東京勤務希望／マドリード在住）',
+        hero_summary: 'TYPSA Digital Solutionsでの本番RAG・GPUパイプライン開発経験、42 Madrid（5,242名中 上位5名）のC/C++システムプログラミング素養、およびITPEC基本情報技術者試験（FE）合格実績を持つエンジニア。東京でのAIシステム／Applied AI職を志望しています。',
+        cta_projects: '主要プロジェクト',
+        cta_email: 'メール',
+        hm1_k: 'ITPEC FE',
+        hm1_v: '合格 · 2026年10月 · THFE26A0009',
+        hm2_k: '就労ビザ',
+        hm2_v: '技術・人文知識・国際業務 可 · ワーホリ可',
+        hm3_k: '42 Madrid',
+        hm3_v: 'Level 21.14 · 上位5名 / 5,242名 · RNCP Lv.7',
+        hm4_k: '語学',
+        hm4_v: '英語（ビジネスレベル）· 日本語（N4〜N3）',
+        exp_title: '職務経歴',
+        edu_title: '学歴',
+        typsa_role: 'Software Engineer — AI Systems & Automation',
+        typsa_company: 'TYPSA Digital Solutions（スペイン・マドリード）',
+        typsa_period: '正社員／2025年2月 – 現在',
+        exp_b1_t: '本番RAGアシスタント:',
+        exp_b1_d: 'スペイン行政機関向けにOpenAI API・MongoDB Atlasベクトル検索・Azure音声合成・Unreal Engineを統合した検索基盤を構築。チャンク設計とメタデータフィルタによりAPI応答遅延を約60%削減（800ms未満）。',
+        exp_b2_t: '3D AI パイプライン (NeRF + k3s):',
+        exp_b2_d: 'NeRFによる映像からの3D再構成をDocker化し、k3sクラスタ上の並列GPUジョブスケジューリングで複数シーンのバッチ処理時間を50%以上短縮。',
+        exp_b3_t: 'ヘッドレスUE5 リリース自動化:',
+        exp_b3_d: 'GitHubプッシュ起点のUnreal Pythonによるメッシュ簡略化（デシメーション）・LOD最適化・ストア／クラウド自動配信を構築し、リリースごとの工数を10時間以上削減。',
+        edu1_dates: '2022年10月 – 2026年9月',
+        edu1_desc: 'Level 21.14（5,242名中 上位5名）／ RNCP Level 7（ITアーキテクチャ・欧州修士相当）。POSIX C、C++17、Linuxネットワーク、バイナリセキュリティ、Docker/k3s、コンピュータビジョン（CV）を修了。',
+        edu2_name: 'Trazos（マドリード 3D・VFX専門学校）',
+        edu2_dates: '2022年10月 – 2026年3月',
+        edu2_desc: '3Dモデリング・アニメーション・VFX専攻。リアルタイムアセット制作およびシェーダー開発を修了。',
+        art_inspect: '拡大 ↗',
+        proj_title: '主要プロジェクト・公開リポジトリ',
+        flt_all: 'すべて',
+        flt_ai: 'AI・機械学習',
+        flt_sys: 'システム・インフラ',
+        flt_jp: '日本語学習・Web',
+        cat_rag: 'RAG・セマンティック検索',
+        pr_rag_desc: 'ヘルスチェック付き多段LLMワーカー（Gemini／Qwen3-14B）でGodot公式ドキュメントを整形し、Qwen3-Embedding-8Bを用いてChromaDBへ格納するRAG検索基盤。',
+        cat_cv: '画像認識・PyTorch',
+        pr_leaf_desc: 'Plotly分析、6種類の幾何学的データ拡張、6段階PlantCV特徴量抽出、PyTorch ImageMLP学習、pip対応CLI推論まで実装した植物病害8クラス分類。',
+        cat_agents: 'マルチエージェント・チーム',
+        pr_zappy_desc: '自作Godot 4クライアントとMake/サブモジュール基盤に、フォーク・改修したC++17 TCPサーバとPython/NumPy製AIクライアントを統合。',
+        cat_sys: 'システム・C++',
+        pr_web_desc: 'POSIX poll() / fcntl()によるI/O多重化、バーチャルホスト設定、アップロード、CGI実行をC++でスクラッチ実装したノンブロッキングHTTP/1.1サーバ。',
+        cat_infra: 'クラウド・IaC',
+        pr_cloud_desc: 'Terraformとcloud-initで複数台のAzure Ubuntu 22.04 VMとTLS対応Docker構成（22/80/443のみ開放）を冪等にプロビジョニング。',
+        cat_jp: '日本語学習・Web',
+        live_demo: 'ライブデモ',
+        pr_katsuyo_desc: 'JLPT N5〜N4の動詞活用と漢字250字の書き順判定を練習できるモバイルファーストWebアプリ（モジュール型JS／edge-tts音声／Supabaseリーダーボード対応）。',
+        extra_label: 'その他のシステム・数値演算・ツール関連リポジトリ',
+        sup_gomoku: 'C製探索AIエンジン＋Godot UI',
+        sup_rain: 'Linux ELFバイナリ解析',
+        sup_mat: 'C++ ベクトル・行列・テンソル演算',
+        sup_inc: 'マルチコンテナDocker構成',
+        sup_mini: 'C言語製 POSIXシェル実装',
+        sup_anki: 'Python音声合成・Anki生成',
+        stk_title: '技術スタック',
+        st1_k: 'AI・機械学習',
+        st2_k: 'システム・C/C++',
+        st3_k: 'クラウド・自動化',
+        st4_k: 'データ・周辺ツール',
+        cnt_title: 'お問い合わせ',
+        cnt_h: '東京でのAIシステム／Applied AI職を志望しています',
+        cnt_p: '英語を公用語とするチーム、またはバイリンガルなグローバル開発チームでの就業（出社／ハイブリッド）を希望しています。',
+        btn_copy: 'メールをコピー',
+        btn_copied: 'コピーしました',
+        back_top: '↑ トップ',
+        view_render: 'レンダー',
+        view_wire: 'ワイヤーフレーム',
+        view_shader: 'シェーダーグラフ',
+        lb_close: '閉じる (Esc)'
+      }
+    };
+
+    let currentLang = localStorage.getItem('samusanc_lang') || 'en';
+    if (!i18n[currentLang]) currentLang = 'en';
+
+    const langToggleBtn = document.getElementById('lang-toggle');
+    const copyEmailBtn = document.getElementById('copy-email');
+    const printCvBtn = document.getElementById('print-cv');
+    const metaDescription = document.querySelector('meta[name="description"]');
+
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxCaption = document.getElementById('lightbox-caption');
+    const lightboxViews = document.getElementById('lightbox-views');
+    const lightboxClose = document.getElementById('lightbox-close');
+    let activeArtKey = null;
+    let lastFocusedTrigger = null;
+    let copyResetTimer = null;
+
+    // ── Trazos Background Carousel ───────────────
+    const trazosCard = document.getElementById('trazos-card');
+    const trazosSlides = document.querySelectorAll('.trazos-slide');
+    const trazosDots = document.querySelectorAll('.trazos-dot');
+    const trazosInspectBtn = document.getElementById('trazos-inspect');
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let activeSlideIdx = 0;
+    let carouselTimer = null;
+
+    function setTrazosSlide(idx) {
+      activeSlideIdx = (idx + trazosSlides.length) % trazosSlides.length;
+      trazosSlides.forEach((s, i) => s.classList.toggle('active', i === activeSlideIdx));
+      trazosDots.forEach((d, i) => {
+        const active = i === activeSlideIdx;
+        d.classList.toggle('active', active);
+        d.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
+
+    function startCarousel() {
+      if (prefersReducedMotion || carouselTimer) return;
+      carouselTimer = setInterval(() => setTrazosSlide(activeSlideIdx + 1), 5000);
+    }
+
+    function stopCarousel() {
+      if (!carouselTimer) return;
+      clearInterval(carouselTimer);
+      carouselTimer = null;
+    }
+
+    trazosDots.forEach((dot) => {
+      dot.addEventListener('click', () => {
+        setTrazosSlide(Number(dot.dataset.slide));
+        stopCarousel();
+        startCarousel();
+      });
     });
 
-    // ── Particle Canvas ───────────────────────
-    const canvas=document.getElementById('hero-canvas'),ctx=canvas.getContext('2d');
-    let W,H;
-    function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
-    resize();window.addEventListener('resize',resize);
-    class P{
-      constructor(){this.reset(true);}
-      reset(i){this.x=Math.random()*W;this.y=i?Math.random()*H:(Math.random()>.5?-5:H+5);this.vx=(Math.random()-.5)*0.3;this.vy=(Math.random()-.5)*0.3;this.r=Math.random()*1.2+0.4;this.a=Math.random()*0.28+0.07;}
-      tick(){this.x+=this.vx;this.y+=this.vy;if(this.x<-10||this.x>W+10||this.y<-10||this.y>H+10)this.reset(false);}
-      draw(){ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);ctx.fillStyle=`rgba(54,57,255,${this.a})`;ctx.fill();}
-    }
-    const pts=Array.from({length:85},()=>new P());
-    function lines(){for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const d=Math.hypot(pts[i].x-pts[j].x,pts[i].y-pts[j].y);if(d<110){ctx.beginPath();ctx.strokeStyle=`rgba(54,57,255,${0.07*(1-d/110)})`;ctx.lineWidth=0.5;ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.stroke();}}}
-    (function loop(){ctx.clearRect(0,0,W,H);pts.forEach(p=>{p.tick();p.draw();});lines();requestAnimationFrame(loop);})();
+    trazosCard.addEventListener('mouseenter', stopCarousel);
+    trazosCard.addEventListener('mouseleave', startCarousel);
+    trazosCard.addEventListener('focusin', stopCarousel);
+    trazosCard.addEventListener('focusout', (e) => {
+      if (!trazosCard.contains(e.relatedTarget)) startCarousel();
+    });
+    startCarousel();
 
-    // ── Live state ────────────────────────────
-    function setLive(live){
-      // Nav pill
-      document.getElementById('nav-txt').textContent=live?'EN VIVO':'OFFLINE';
-      document.getElementById('nav-live').classList.toggle('is-live',live);
-      // Show/hide the entire live block (banner + stream)
-      document.getElementById('live-content').classList.toggle('visible',live);
+    // ── Lightbox ─────────────────────────────────
+    function renderLightboxViews(artKey) {
+      const item = artCatalog[artKey];
+      lightboxCaption.textContent = item[currentLang];
+      lightboxViews.innerHTML = '';
+      lightboxViews.hidden = item.views.length <= 1;
+      if (item.views.length <= 1) return;
+
+      item.views.forEach((view, idx) => {
+        const viewLabel = i18n[currentLang][view.key];
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'lb-view-btn' + (idx === 0 ? ' active' : '');
+        b.textContent = viewLabel;
+        b.addEventListener('click', () => {
+          lightboxImg.src = view.src;
+          lightboxImg.alt = `${item[currentLang]} (${viewLabel})`;
+          lightboxViews.querySelectorAll('.lb-view-btn').forEach((el) => el.classList.remove('active'));
+          b.classList.add('active');
+        });
+        lightboxViews.appendChild(b);
+      });
     }
 
-    // ── Twitch Player ─────────────────────────
-    // SDK: https://player.twitch.tv/js/embed/v1.js
-    const t0=Date.now();
-    function initTwitch(){
-      if(typeof Twitch==='undefined'||!Twitch.Player){
-        document.getElementById('stream-loading').innerHTML='<p style="font-size:.78rem;color:#485098;letter-spacing:.1em">No se pudo cargar el SDK de Twitch</p>';
+    trazosInspectBtn.addEventListener('click', () => {
+      lastFocusedTrigger = trazosInspectBtn;
+      activeArtKey = artKeys[activeSlideIdx];
+      const item = artCatalog[activeArtKey];
+      const firstViewLabel = i18n[currentLang][item.views[0].key];
+      lightboxImg.src = item.views[0].src;
+      lightboxImg.alt = `${item[currentLang]} (${firstViewLabel})`;
+      renderLightboxViews(activeArtKey);
+      lightbox.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      lightboxClose.focus();
+    });
+
+    function closeLightbox() {
+      lightbox.classList.remove('open');
+      lightboxImg.removeAttribute('src');
+      activeArtKey = null;
+      document.body.style.overflow = '';
+      if (lastFocusedTrigger) {
+        lastFocusedTrigger.focus();
+        lastFocusedTrigger = null;
+      }
+    }
+
+    lightboxClose.addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (!lightbox.classList.contains('open')) return;
+      if (e.key === 'Escape') {
+        closeLightbox();
         return;
       }
-      const player=new Twitch.Player("twitch-player",{
-        channel:"menostrece",width:"100%",height:"100%",
-        autoplay:true,muted:true,
-        parent:[window.location.hostname||'localhost']
+      if (e.key === 'Tab') {
+        const focusables = Array.from(lightbox.querySelectorAll('button:not([hidden])')).filter((el) => el.offsetParent !== null);
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    // ── Language & Actions ───────────────────────
+    function applyLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem('samusanc_lang', lang);
+      document.documentElement.lang = lang === 'jp' ? 'ja' : 'en';
+      document.title = pageMeta[lang].title;
+      if (metaDescription) metaDescription.setAttribute('content', pageMeta[lang].desc);
+      langToggleBtn.textContent = lang === 'en' ? '日本語' : 'English';
+
+      const dict = i18n[lang];
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.dataset.i18n;
+        if (dict[key] !== undefined) {
+          el.textContent = dict[key];
+        }
       });
-      player.addEventListener(Twitch.Player.READY,   ()=>document.getElementById('stream-loading').classList.add('hidden'));
-      player.addEventListener(Twitch.Player.ONLINE,  ()=>setLive(true));
-      player.addEventListener(Twitch.Player.OFFLINE, ()=>setLive(false));
-      player.addEventListener(Twitch.Player.PLAYING, ()=>{
-        setLive(true);
-        // Auto-scroll to stream on initial load if it starts playing
-        if(Date.now()-t0<10000) setTimeout(()=>document.getElementById('live-content').scrollIntoView({behavior:'smooth'}),400);
-      });
-      player.addEventListener(Twitch.Player.ENDED,()=>setLive(false));
+
+      if (activeArtKey && lightbox.classList.contains('open')) {
+        lightboxCaption.textContent = artCatalog[activeArtKey][currentLang];
+        const btns = lightboxViews.querySelectorAll('.lb-view-btn');
+        artCatalog[activeArtKey].views.forEach((v, i) => {
+          if (btns[i]) {
+            btns[i].textContent = dict[v.key];
+            if (btns[i].classList.contains('active')) {
+              lightboxImg.alt = `${artCatalog[activeArtKey][currentLang]} (${dict[v.key]})`;
+            }
+          }
+        });
+      }
     }
-    document.readyState==='complete'?initTwitch():window.addEventListener('load',initTwitch);
+
+    langToggleBtn.addEventListener('click', () => {
+      applyLanguage(currentLang === 'en' ? 'jp' : 'en');
+    });
+
+    printCvBtn.addEventListener('click', () => window.print());
+
+    copyEmailBtn.addEventListener('click', async () => {
+      const email = copyEmailBtn.dataset.email;
+      try {
+        await navigator.clipboard.writeText(email);
+      } catch (_) {
+        const temp = document.createElement('input');
+        temp.value = email;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+      }
+      copyEmailBtn.textContent = i18n[currentLang].btn_copied;
+      if (copyResetTimer) clearTimeout(copyResetTimer);
+      copyResetTimer = setTimeout(() => {
+        copyEmailBtn.textContent = i18n[currentLang].btn_copy;
+      }, 2000);
+    });
+
+    applyLanguage(currentLang);
   </script>
 </body>
 </html>
